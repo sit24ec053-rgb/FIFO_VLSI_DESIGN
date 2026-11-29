@@ -1,0 +1,135 @@
+//fifo module of width 8----------------------------------
+
+module FIFO_8_8(
+    input wr_en, rd_en, clk, rst,
+    input [7:0] data_in,
+    output reg [7:0] data_out,
+    output wire full, empty
+);
+
+    reg [2:0] wr_ptr;
+    reg [2:0] rd_ptr;
+    reg [7:0] mem [0:7];
+    reg [3:0] count;
+
+    wire write_ok;
+    wire read_ok;
+
+    assign full  = (count == 4'd8);
+    assign empty = (count == 4'd0);
+
+    assign write_ok = wr_en && !full;
+    assign read_ok  = rd_en && !empty;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            wr_ptr   <= 0;
+            rd_ptr   <= 0;
+            count    <= 0;
+            data_out <= 0;
+        end
+        else begin
+
+            if (write_ok) begin
+                mem[wr_ptr] <= data_in;
+
+                if (wr_ptr == 3'd7)
+                    wr_ptr <= 0;
+                else
+                    wr_ptr <= wr_ptr + 1'b1;
+            end
+
+            if (read_ok) begin
+                data_out <= mem[rd_ptr];
+
+                if (rd_ptr == 3'd7)
+                    rd_ptr <= 0;
+                else
+                    rd_ptr <= rd_ptr + 1'b1;
+            end
+
+            case ({write_ok, read_ok})
+                2'b10: count <= count + 1'b1;
+                2'b01: count <= count - 1'b1;
+                default: count <= count;
+            endcase
+        end
+    end
+
+endmodule
+
+//module a-------------------------------------------------
+module mod_a(input clk,rst,
+             input [7:0]data_in,
+             output reg [7:0]data_out,
+            output reg wr_en);
+  always@(posedge clk)
+    begin
+      if(rst)
+        begin
+        data_out<=0;
+        wr_en=0;
+        end
+      else
+        begin
+        data_out<=data_in;
+        wr_en=1;
+        end
+    end
+endmodule
+//module b-------------------------------------------------
+module mod_b(
+  input clk,rst,
+  input [7:0]data_in,
+  output reg [7:0]data_out,
+output reg rd_en);
+  parameter idle=2'b00;
+  parameter s1=2'b01;
+  parameter s2=2'b10;
+  reg[1:0]ps,ns;
+  always@(posedge clk)
+    begin
+      if(rst)
+        begin
+          ps<=idle;
+        end  
+      else
+        ps<=ns;
+    end
+  always@(*)
+    begin
+      case(ps)
+        idle:begin
+          ns=s1;
+          rd_en=0;
+        end
+        s1:begin
+          ns=s2;
+        end
+        s2:begin
+          ns=idle;
+          rd_en=1;
+          data_out=data_in;
+        end 
+        default:
+          begin
+            ns=idle;
+          end
+        
+      endcase
+    end
+endmodule
+//top fifo module---------------------------------------------
+module fifo(input clk,rst,input [7:0]dt_in,output [7:0]dt_out);
+  wire [7:0]data_out_temp;
+  wire wr_en,rd_en;
+  wire full,empty;
+  wire [7:0]data_out_fifo;
+  
+  mod_a mod_1(clk,rst,dt_in,dt_out,wr_en);
+  
+  FIFO_8_8 fifo_top(wr_en,rd_en,clk,rst,data_out_temp,data_out_fifo,full,empty);
+  
+  mod_b mod_2(clk,rst,data_out_fifo,dt_out,rd_en);
+
+endmodule  
