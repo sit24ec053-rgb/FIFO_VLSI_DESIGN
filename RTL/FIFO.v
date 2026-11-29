@@ -14,12 +14,12 @@ module FIFO(
           for(i=0;i<7;i=i+1)
              mem[i]<=0;
         end  
-    else if(wr_en)
+    else if(wr_en && full==0)
       begin
         mem[wr_ptr]<=data_in;
         wr_ptr=wr_ptr+1'b1;
       end
-    else if(rd_en)begin
+    else if(rd_en && empty==0)begin
       data_out<=mem[rd_ptr];
       rd_ptr=rd_ptr+1'b1;
     end
