@@ -32,16 +32,17 @@ A Synchronous FIFO buffers data between two digital modules operating on the sam
 * **Accurate Status Tracking:** A `(ADDR_WIDTH + 1)`-bit counter (`count`) tracks stored entries from `0` to `DEPTH`, cleanly handling simultaneous read and write operations (`{valid_wr, valid_rd} == 2'b11`) without altering `count`.
 
 ## Simulation & Verification
-The design was verified using a testbench (`tb_fifo.v`) covering:
+The design was verified using a testbench (`tb_sync_fifo.v`) covering:
 1. **FIFO Ordering (First-In, First-Out):** Wrote sequential values (`10, 20, 30, 40`) and verified they exited `data_out` in the exact same order.
 2. **Empty Flag Transition:** Verified `empty` de-asserts on the first write and re-asserts once all entries are read.
 3. **Full Flag & Overflow Protection:** Filled all `16` locations (`100` to `115`) and verified `full` asserts when `count == 16`.
 4. **Simultaneous Read & Write:** Verified concurrent read and write operations at full capacity preserve buffer count and data integrity.
 
 ### Simulation Waveform
-![Simulation Waveform](waveform.png)
+![Simulation Waveform](<img width="1332" height="406" alt="sync_fifo_waveform jpeg" src="https://github.com/user-attachments/assets/7c24a675-63b3-492e-941a-b1ed3b64d698" />
+)
 
 ## Files in Repository
-* `fifo.v` – Synthesizable parameterized Synchronous FIFO RTL design
-* `tb_fifo.v` – Self-driven testbench covering burst write/read, full/empty boundaries, and simultaneous access
-* `waveform.png` – EPWave simulation waveform screenshot
+* `SYNCHRONOUS_FIFO_RTL.v` – Synthesizable parameterized Synchronous FIFO RTL design
+* `tb_sync_fifo.v` – Self-driven testbench covering burst write/read, full/empty boundaries, and simultaneous access
+* `sync_fifo_waveform.png` – EPWave simulation waveform screenshot
