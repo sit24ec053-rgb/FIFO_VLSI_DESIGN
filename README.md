@@ -39,7 +39,7 @@ The design was verified using a testbench (`tb_sync_fifo.v`) covering:
 4. **Simultaneous Read & Write:** Verified concurrent read and write operations at full capacity preserve buffer count and data integrity.
 
 ### Simulation Waveform
-![Simulation Waveform](<img width="1332" height="406" alt="sync_fifo_waveform jpeg" src="https://github.com/user-attachments/assets/7c24a675-63b3-492e-941a-b1ed3b64d698" />
+!(<img width="1332" height="406" alt="sync_fifo_waveform jpeg" src="https://github.com/user-attachments/assets/7c24a675-63b3-492e-941a-b1ed3b64d698" />
 )
 
 ## Files in Repository
